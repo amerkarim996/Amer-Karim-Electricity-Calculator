@@ -1,97 +1,88 @@
-// Amer Karim Electricity Calculator - Coulomb, field, potential, capacitors (no DOM, SI)
+// Amer Karim Electricity Calculator - power, energy and charge in a circuit, and how much of the energy is useful (no DOM)
 (function (root) {
   'use strict';
-  var K = 8.9875517923e9;   // coulomb constant N m2 / C2
 
-  function real(v, name) {
+  function num(v, name) {
     var n = Number(v);
-    if (!isFinite(n)) throw new Error('القيمة ' + name + ' مش رقم');
-    return n;
-  }
-  function nonzero(v, name) {
-    var n = real(v, name);
-    if (n === 0) throw new Error('القيمة ' + name + ' لا تساوي صفر');
+    if (!isFinite(n)) throw new Error(name + ' لازم يكون رقم');
     return n;
   }
 
-  function coulomb(q1, q2, r) {
-    q1 = real(q1, 'q1'); q2 = real(q2, 'q2'); r = nonzero(r, 'r');
-    if (r < 0) throw new Error('المسافة لازم تكون موجبة');
-    var F = K * q1 * q2 / (r * r);
-    return { F: F, magnitude: Math.abs(F), attract: q1 * q2 < 0, k: K };
+  function positive(v, name) {
+    var n = num(v, name);
+    if (n <= 0) throw new Error(name + ' لازم يكون أكبر من صفر');
+    return n;
   }
 
-  function fieldOf(q, r) {
-    q = real(q, 'q'); r = nonzero(r, 'r');
-    return K * q / (r * r);
+  // The three faces of the same power: V I, I squared R, and V squared over R.
+  function powerFromVoltageCurrent(voltage, current) {
+    return num(voltage, 'الجهد') * num(current, 'التيار');
   }
 
-  function potentialOf(q, r) {
-    q = real(q, 'q'); r = nonzero(r, 'r');
-    return K * q / r;
+  function powerFromCurrentResistance(current, resistance) {
+    var i = num(current, 'التيار');
+    return i * i * positive(resistance, 'المقاومة');
   }
 
-  // Field and potential at a point from several charges: [{q, x, y}, ...]
-  function fieldAt(charges, px, py) {
-    if (!Array.isArray(charges) || !charges.length) throw new Error('محتاج شحنة واحدة على الأقل');
-    px = real(px, 'x'); py = real(py, 'y');
-    var ex = 0, ey = 0, V = 0;
-    for (var i = 0; i < charges.length; i++) {
-      var c = charges[i];
-      var dx = px - real(c.x, 'x'), dy = py - real(c.y, 'y');
-      var d2 = dx * dx + dy * dy;
-      if (d2 === 0) throw new Error('النقطة على شحنة نفسها');
-      var d = Math.sqrt(d2);
-      var q = real(c.q, 'q');
-      ex += K * q * dx / (d2 * d);
-      ey += K * q * dy / (d2 * d);
-      V += K * q / d;
-    }
-    return { ex: ex, ey: ey, magnitude: Math.hypot(ex, ey), potential: V };
+  function powerFromVoltageResistance(voltage, resistance) {
+    var v = num(voltage, 'الجهد');
+    return v * v / positive(resistance, 'المقاومة');
   }
 
-  function capacitance(q, v) {
-    q = real(q, 'Q'); v = nonzero(v, 'V');
-    return q / v;
+  // The energy a power delivers over a time, in joules.
+  function energy(power, seconds) {
+    return num(power, 'القدرة') * positive(seconds, 'الزمن');
   }
 
-  function capacitorEnergy(c, v) {
-    c = real(c, 'C'); v = real(v, 'V');
-    return 0.5 * c * v * v;
+  // The charge that passed: current times time, in coulombs.
+  function charge(current, seconds) {
+    return num(current, 'التيار') * positive(seconds, 'الزمن');
   }
 
-  function chargeFromEnergy(c, v) {
-    c = real(c, 'C'); v = real(v, 'V');
-    return c * v;
+  // The energy a charge carries across a potential difference.
+  function energyFromCharge(chargeValue, voltage) {
+    return num(chargeValue, 'الشحنة') * num(voltage, 'الجهد');
   }
 
-  function series(list) {
-    if (!list || !list.length) throw new Error('محتاج سعة واحدة على الأقل');
-    var inv = 0;
-    for (var i = 0; i < list.length; i++) {
-      var c = real(list[i], 'C');
-      if (c <= 0) throw new Error('السعة لازم تكون أكبر من صفر');
-      inv += 1 / c;
-    }
-    return 1 / inv;
+  // How much of the energy that went in came out as something useful.
+  function efficiency(useful, total) {
+    var out = num(useful, 'الطاقة المفيدة');
+    var all = positive(total, 'الطاقة الداخلة');
+    if (out < 0) throw new Error('الطاقة المفيدة مش ممكن تكون سالبة');
+    if (out > all) throw new Error('الطاقة المفيدة مش ممكن تكون أكبر من الداخلة');
+    return { fraction: out / all, percent: out / all * 100, wasted: all - out };
   }
 
-  function parallel(list) {
-    if (!list || !list.length) throw new Error('محتاج سعة واحدة على الأقل');
-    var sum = 0;
-    for (var i = 0; i < list.length; i++) {
-      var c = real(list[i], 'C');
-      if (c <= 0) throw new Error('السعة لازم تكون أكبر من صفر');
-      sum += c;
-    }
-    return sum;
+  // The current a device draws from a supply, which is what a fuse has to cover.
+  function currentFromPower(power, voltage) {
+    return num(power, 'القدرة') / positive(voltage, 'الجهد');
+  }
+
+  // Everything about one device on a supply, in a single answer.
+  function device(voltage, current, seconds) {
+    var p = powerFromVoltageCurrent(voltage, current);
+    return {
+      voltage: num(voltage, 'الجهد'),
+      current: num(current, 'التيار'),
+      power: p,
+      energy: energy(p, seconds),
+      charge: charge(current, seconds),
+      resistance: Math.abs(num(current, 'التيار')) < 1e-15 ? null : num(voltage, 'الجهد') / num(current, 'التيار')
+    };
   }
 
   var api = {
-    K: K, coulomb: coulomb, fieldOf: fieldOf, potentialOf: potentialOf, fieldAt: fieldAt,
-    capacitance: capacitance, capacitorEnergy: capacitorEnergy, chargeFromEnergy: chargeFromEnergy,
-    series: series, parallel: parallel
+    powerFromVoltageCurrent: powerFromVoltageCurrent,
+    powerFromCurrentResistance: powerFromCurrentResistance,
+    powerFromVoltageResistance: powerFromVoltageResistance,
+    energy: energy,
+    charge: charge,
+    energyFromCharge: energyFromCharge,
+    efficiency: efficiency,
+    currentFromPower: currentFromPower,
+    device: device
   };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ElecCore = api;
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ElectricityCalculator = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

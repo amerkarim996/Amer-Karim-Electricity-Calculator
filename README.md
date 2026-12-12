@@ -1,68 +1,45 @@
 # Amer Karim - Electricity Calculator
 
-The Thanawiya electrostatics chapter as a working page: Coulomb's law with attraction or repulsion,
-the field and potential of a point charge, the field and potential at a point from several charges,
-capacitance, the energy in a charged capacitor, and capacitors in series and parallel. Every number on
-the page comes from `lib.js`, the file the test suite runs.
+The power side of current electricity as a working page: the power of a device written three ways, the energy
+and the charge over a time, how much of the energy was useful, and the current a device draws from a supply.
 
-Built by **Amer Karim**.
+Every number on the page comes from `lib.js`, the same file the test suite runs.
 
-- Live page: https://amerkarim114-hab.github.io/Amer-Karim-Electricity-Calculator/
-- Source: https://github.com/amerkarim114-hab/Amer-Karim-Electricity-Calculator
+- Live page: https://amerkarim996.github.io/Amer-Karim-Electricity-Calculator/
+- Source: https://github.com/amerkarim996/Amer-Karim-Electricity-Calculator
 
-## The formulas
+## What it does
 
-```
-k = 8.9875517923e9 N m²/C²
-F = k q1 q2 / r²          E = k q / r²          V = k q / r
-E at a point = Σ k q (r − rᵢ) / |r − rᵢ|³        V at a point = Σ k q / |r − rᵢ|
-C = Q / V                 U = ½ C V²            Q = C V
-series: 1/C = Σ 1/Cᵢ      parallel: C = Σ Cᵢ
-```
+- **The power three ways**: `V I`, `I² R` and `V² / R` side by side, so the three forms of the same quantity
+  can be checked against each other with the numbers of the question rather than taken on trust.
+- **Energy and charge**: the joules a power delivers over a time, the coulombs that passed, and the energy a
+  charge carries across a potential difference, which is the same answer reached two ways.
+- **Efficiency**: the useful energy over the energy that went in, as a fraction, as a percentage and as the
+  energy wasted, with a useful energy larger than the input refused rather than reported as over 100 per cent.
+- **The current a device draws**: the power over the supply voltage, which is the number a fuse has to cover.
+- **One device at a time**: voltage, current and time in, and the power, energy, charge and resistance out.
+- Refusals: a zero resistance, a zero time, a zero supply voltage, a useful energy that is negative or larger
+  than the input, and text that is not a number.
 
-## Worked examples the tests assert
-
-- **Two microcoulombs 10 cm apart:** force k·10⁻¹²/0.01, and the tool says they **repel**; with one
-  charge negative the signed force flips and it says they **attract**.
-- **Doubling one charge doubles the force; doubling the distance quarters it.**
-- **Field and potential of a point charge:** E = kq/r² and V = kq/r, with the field falling as the
-  square of the distance and the potential falling linearly.
-- **Two equal positive charges at ±0.5 m:** at the midpoint the field is twice one charge's field and
-  the potential is doubled; with opposite charges the field adds but the **potential cancels to zero**.
-- **Two charges above and below the origin:** the field at the origin cancels in both components.
-- **Capacitance:** Q = 10⁻⁴ C at 10 V is **10 µF**; the energy is **½CV² = 5×10⁻⁴ J**.
-- **Capacitors:** two 2 µF in series give **1 µF**, in parallel **4 µF**, and 1, 2 and 3 µF in series
-  give **0.545 µF**.
-
-## What the tests also check
-
-- 200 seeded multi-charge configurations where the library's field components and potential match a
-  direct superposition computed in the test.
-- Refusals: zero distance, negative distance, a non-number, a zero voltage in capacitance, an empty
-  capacitor list, a zero or negative capacitance, and a test point sitting exactly on a charge.
-
-This repo needed no bug fix in the library: the suite passed against the shipped code.
-
-## Tests
+## Run the tests
 
 ```bash
-npm test          # node --test, 8 groups
+npm test
 ```
 
-## Layout
+Seven groups cover the three ways of writing the power, the energy and the charge, the efficiency, the
+current drawn, one device in full, what is refused, and the file defining the global the page calls.
 
-```
-index.html   the page: one panel per topic
-lib.js       the library (browser global, or require in Node)
-test/        node:test suite against lib.js
-```
+Node 18, 20 and 22 are tested in CI (`.github/workflows/ci.yml`), which also checks that the page still
+loads `lib.js`. One test loads the file in a bare context with no module, because Node takes the
+`module.exports` path and would otherwise hide a broken browser global.
 
-## Limits
+## Files
 
-- Point charges and ideal capacitors only; no dielectrics, no fringing fields.
-- Two dimensions for the multi-charge field, which is what the syllabus uses.
-- No moving charges, so no magnetic effects.
+- `lib.js` - the power, the energy, the charge and the efficiency, no DOM.
+- `index.html` - the page, Arabic, right to left, calling `lib.js`.
+- `test/electricity.test.mjs` - the suite.
 
 ## License
 
-MIT, Copyright (c) 2026 Amer Karim. See [LICENSE](LICENSE).
+MIT, Amer Karim.

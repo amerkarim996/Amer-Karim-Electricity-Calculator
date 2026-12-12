@@ -1,12 +1,10 @@
 {
   "name": "amer-karim-electricity-calculator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Coulomb's law, field, potential and capacitors for Thanawiya physics, by Amer Karim",
+  "description": "Electricity calculator by Amer Karim: the power of a device three ways, the energy and charge over a time, the efficiency, and the current it draws",
   "type": "commonjs",
-  "scripts": {
-    "test": "node --test"
-  },
+  "scripts": { "test": "node --test" },
   "license": "MIT",
   "author": "Amer Karim"
 }
